@@ -8,7 +8,9 @@ import { buildBreakdown, emptySet, scoreSessionExercises } from '../lib/xp'
 import type {
   ActiveSession,
   GameState,
+  HealthSnapshot,
   LoggedSet,
+  MealLog,
   Profile,
   QuestProgress,
   SessionExercise,
@@ -39,6 +41,10 @@ interface GameContextValue {
   finishSession: () => FinishResult | null
   saveProfile: (profile: Profile) => void
   resetGame: () => void
+  logMeal: (meal: MealLog) => void
+  deleteMeal: (mealId: string) => void
+  saveHealth: (health: HealthSnapshot) => void
+  applyHealthWeight: () => void
   lastResult: FinishResult | null
   clearResult: () => void
 }
@@ -198,10 +204,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
       saveProfile: (profile) => {
         setState((current) => ({ ...current, profile }))
       },
+      logMeal: (meal) => {
+        setState((current) => ({ ...current, meals: [meal, ...current.meals] }))
+      },
+      deleteMeal: (mealId) => {
+        setState((current) => ({ ...current, meals: current.meals.filter((meal) => meal.id !== mealId) }))
+      },
+      saveHealth: (health) => {
+        setState((current) => ({ ...current, health }))
+      },
+      applyHealthWeight: () => {
+        setState((current) => {
+          if (!current.profile || !current.health?.latestWeight) return current
+          return {
+            ...current,
+            profile: { ...current.profile, bodyWeightKg: current.health.latestWeight.kg },
+          }
+        })
+      },
       resetGame: () => {
         clearState()
         setLastResult(null)
-        setState({ profile: null, sessions: [], activeSession: null, claimedQuestIds: [] })
+        setState({ profile: null, sessions: [], activeSession: null, claimedQuestIds: [], meals: [], health: null })
       },
     }
   }, [state, lastResult])

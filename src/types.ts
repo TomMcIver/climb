@@ -79,11 +79,71 @@ export interface QuestProgress extends Quest {
   done: boolean
 }
 
+export type FoodForm = 'pile' | 'solid' | 'liquid'
+export type PortionMethod = 'scale' | 'volume' | 'depth' | 'count' | 'spoon'
+
+export interface MealItem {
+  id: string
+  foodId: string
+  name: string
+  form: FoodForm
+  method: PortionMethod
+  grams: number
+  gramsLow: number
+  gramsHigh: number
+  kcal: number
+  kcalLow: number
+  kcalHigh: number
+  protein: number
+  carb: number
+  fat: number
+  volumeCm3: number | null
+}
+
+export interface MealLog {
+  id: string
+  eatenAt: string
+  title: string
+  items: MealItem[]
+}
+
+export interface HealthWeight {
+  kg: number
+  at: string
+  day: string
+}
+
+export interface HealthWorkout {
+  activity: string
+  start: string
+  end: string
+  day: string
+  minutes: number
+  energyKcal: number | null
+}
+
+export interface HealthDay {
+  day: string
+  steps: number
+  activeKcal: number
+}
+
+export interface HealthSnapshot {
+  importedAt: string
+  source: 'export' | 'native'
+  latestWeight: HealthWeight | null
+  days: HealthDay[]
+  workouts: HealthWorkout[]
+  recordCount: number
+}
+
 export interface GameState {
   profile: Profile | null
   sessions: WorkoutSession[]
   activeSession: ActiveSession | null
   claimedQuestIds: string[]
+  meals: MealLog[]
+  health: HealthSnapshot | null
 }
 
 export interface RankInfo {

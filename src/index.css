@@ -443,7 +443,7 @@ h2,
   right: 12px;
   bottom: 12px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 4px;
   padding: 8px;
   border-radius: 22px;
@@ -614,6 +614,120 @@ h2,
 
 .rank-note {
   font-size: 13px;
+}
+
+.fuel-screen {
+  padding-bottom: 176px;
+}
+
+.file-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.file-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.food-pick,
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.food-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.food-pick button {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.food-pick span,
+.meal-side {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.meal-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.scanner-overlay {
+  align-items: stretch;
+  padding: 8px;
+}
+
+.scanner-sheet {
+  max-height: 100%;
+}
+
+.photo-stage {
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  cursor: crosshair;
+}
+
+.photo-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.food-card.active {
+  border-color: rgba(255, 106, 26, 0.55);
+}
+
+.portion-result strong {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 32px;
+  color: var(--orange);
+}
+
+.warn {
+  color: #ffb4a2;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.health-summary,
+.health-weight,
+.measure-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.health-weight {
+  align-items: stretch;
+}
+
+.health-weight .btn {
+  width: 100%;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 @media (min-width: 480px) {

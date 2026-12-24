@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { HomeIcon, SeasonIcon, StatsIcon, TrainIcon } from './components/Icons'
+import { FuelIcon, HomeIcon, SeasonIcon, StatsIcon, TrainIcon } from './components/Icons'
+import { Fuel } from './screens/Fuel'
 import { Home } from './screens/Home'
 import { Onboarding } from './screens/Onboarding'
 import { Result } from './screens/Result'
@@ -9,7 +10,7 @@ import { Stats } from './screens/Stats'
 import { Train } from './screens/Train'
 import { GameProvider, useGame } from './state/GameContext'
 
-type Tab = 'home' | 'train' | 'stats' | 'season'
+type Tab = 'home' | 'train' | 'fuel' | 'stats' | 'season'
 
 function Shell() {
   const { state, lastResult, clearResult, startSession } = useGame()
@@ -41,6 +42,7 @@ function Shell() {
           />
         )}
         {tab === 'train' && <Train onFinished={() => setTab('home')} />}
+        {tab === 'fuel' && <Fuel />}
         {tab === 'stats' && <Stats />}
         {tab === 'season' && <Season />}
 
@@ -52,6 +54,10 @@ function Shell() {
           <button className={tab === 'train' ? 'on' : ''} onClick={() => setTab('train')}>
             <TrainIcon />
             Train
+          </button>
+          <button className={tab === 'fuel' ? 'on' : ''} onClick={() => setTab('fuel')}>
+            <FuelIcon />
+            Fuel
           </button>
           <button className={tab === 'stats' ? 'on' : ''} onClick={() => setTab('stats')}>
             <StatsIcon />

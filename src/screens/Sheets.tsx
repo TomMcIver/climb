@@ -102,7 +102,7 @@ export function ProfileSheet({ onClose }: { onClose: () => void }) {
         <button
           className="btn ghost"
           onClick={() => {
-            if (window.confirm('Reset Climb and clear every workout?')) {
+            if (window.confirm('Reset Climb and clear workouts, meals, and imported Health data?')) {
               resetGame()
               onClose()
             }

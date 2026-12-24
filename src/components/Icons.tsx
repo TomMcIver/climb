@@ -26,6 +26,15 @@ export function StatsIcon({ size = 22 }: IconProps) {
   )
 }
 
+export function FuelIcon({ size = 22 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 11h14v2a7 7 0 0 1-14 0v-2Z" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M8 11V8.5A4 4 0 0 1 12 4.5 4 4 0 0 1 16 8.5V11" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
 export function SeasonIcon({ size = 22 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
