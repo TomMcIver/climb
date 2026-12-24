@@ -13,7 +13,7 @@ import { GameProvider, useGame } from './state/GameContext'
 type Tab = 'home' | 'train' | 'fuel' | 'stats' | 'season'
 
 function Shell() {
-  const { state, lastResult, clearResult, startSession } = useGame()
+  const { state, lastResult, clearResult, startSession, discardSession, finishSession, liveXp } = useGame()
   const [tab, setTab] = useState<Tab>('home')
   const [xpOpen, setXpOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -22,6 +22,7 @@ function Shell() {
     return (
       <div className="stage">
         <div className="phone">
+          <img className="city-skyline" src="/art/city.jpg" alt="" />
           <Onboarding />
         </div>
       </div>
@@ -31,6 +32,7 @@ function Shell() {
   return (
     <div className="stage">
       <div className="phone">
+        <img className="city-skyline" src="/art/city.jpg" alt="" />
         {tab === 'home' && (
           <Home
             onTrain={() => {
@@ -41,10 +43,28 @@ function Shell() {
             onOpenProfile={() => setProfileOpen(true)}
           />
         )}
-        {tab === 'train' && <Train onFinished={() => setTab('home')} />}
+        {tab === 'train' && <Train />}
         {tab === 'fuel' && <Fuel />}
         {tab === 'stats' && <Stats />}
         {tab === 'season' && <Season />}
+
+        {tab === 'train' && state.activeSession && (
+          <div className="session-bar">
+            <button className="btn ghost" onClick={discardSession}>
+              Discard
+            </button>
+            <button
+              className="btn primary"
+              disabled={liveXp <= 0}
+              onClick={() => {
+                const result = finishSession()
+                if (result) setTab('home')
+              }}
+            >
+              Finish workout
+            </button>
+          </div>
+        )}
 
         <nav className="tabbar" aria-label="Main">
           <button className={tab === 'home' ? 'on' : ''} onClick={() => setTab('home')}>

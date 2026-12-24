@@ -59,17 +59,20 @@ export function Stats() {
           <p className="muted">No workouts yet. Finish a session and the XP lands here.</p>
         ) : (
           <ul className="history-list">
-            {history.map((session) => (
-              <li key={session.id}>
-                <div>
-                  <strong>{formatDay(session.endedAt)}</strong>
-                  <p>
-                    {session.exercises.length} moves · {session.exercises.reduce((sum, block) => sum + block.sets.length, 0)} sets
-                  </p>
-                </div>
-                <span>+{formatXp(session.xp)} XP</span>
-              </li>
-            ))}
+            {history.map((session) => {
+              const sets = session.exercises.reduce((sum, block) => sum + block.sets.length, 0)
+              return (
+                <li key={session.id}>
+                  <div>
+                    <strong>{formatDay(session.endedAt)}</strong>
+                    <p>
+                      {session.exercises.length} {session.exercises.length === 1 ? 'move' : 'moves'} · {sets} {sets === 1 ? 'set' : 'sets'}
+                    </p>
+                  </div>
+                  <span>+{formatXp(session.xp)} XP</span>
+                </li>
+              )
+            })}
           </ul>
         )}
       </section>

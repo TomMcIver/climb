@@ -31,9 +31,9 @@ export function Onboarding() {
         {step === 0 && (
           <>
             <h1>
-              Level up
+              Train like
               <br />
-              in <span>real life</span>
+              a <span>game</span>
             </h1>
             <p className="lede">
               Push-ups, weights, runs, and holds all become one number: XP. Your body weight and the work you do are already inside that score.

@@ -36,7 +36,7 @@ export function Home({ onTrain, onOpenXp, onOpenProfile }: HomeProps) {
         <img src="/art/duo.jpg" alt="" />
         <div>
           <p className="eyebrow">Climb</p>
-          <h3>Level up in real life</h3>
+          <h3>Train like a game</h3>
         </div>
       </section>
 
@@ -73,6 +73,9 @@ export function Home({ onTrain, onOpenXp, onOpenProfile }: HomeProps) {
             </strong>
           </div>
         </div>
+        <button className="btn primary home-start" onClick={onTrain}>
+          {state.activeSession ? 'Resume workout' : 'Start workout'}
+        </button>
       </section>
 
       <section className="card">
@@ -117,10 +120,6 @@ export function Home({ onTrain, onOpenXp, onOpenProfile }: HomeProps) {
           Next rank: {upcoming.tier ? `${upcoming.name} ${upcoming.tier}` : upcoming.name} at level {upcoming.minLevel}
         </p>
       )}
-
-      <button className="btn primary home-cta" onClick={onTrain}>
-        {state.activeSession ? 'Resume workout' : 'Start workout'}
-      </button>
     </div>
   )
 }

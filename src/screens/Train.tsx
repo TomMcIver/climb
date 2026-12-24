@@ -6,10 +6,6 @@ import { useGame } from '../state/GameContext'
 import type { ExerciseCategory, LoggedSet } from '../types'
 import { CloseIcon } from '../components/Icons'
 
-interface TrainProps {
-  onFinished: () => void
-}
-
 function Stepper({
   label,
   value,
@@ -87,7 +83,7 @@ function SetEditor({
   )
 }
 
-export function Train({ onFinished }: TrainProps) {
+export function Train() {
   const game = useGame()
   const profile = game.state.profile
   const session = game.state.activeSession
@@ -222,22 +218,6 @@ export function Train({ onFinished }: TrainProps) {
           <p className="muted center">Body weight in play: {formatWeight(profile.bodyWeightKg, profile.unit)}</p>
         </>
       )}
-
-      <div className="session-bar">
-        <button className="btn ghost" onClick={game.discardSession}>
-          Discard
-        </button>
-        <button
-          className="btn primary"
-          disabled={game.liveXp <= 0}
-          onClick={() => {
-            const result = game.finishSession()
-            if (result) onFinished()
-          }}
-        >
-          Finish workout
-        </button>
-      </div>
     </div>
   )
 }
