@@ -1,44 +1,56 @@
 import { formatDay, formatXp } from '../lib/format'
+import { levelFromXp } from '../lib/levels'
 import { STAT_META } from '../lib/progress'
 import { useGame, useStats } from '../state/GameContext'
+
+const SEGMENTS = 18
 
 export function Stats() {
   const { state, totalXp } = useGame()
   const stats = useStats()
-  const maxStat = Math.max(40, ...Object.values(stats))
+  const level = levelFromXp(totalXp)
+  const filled = Math.round(level.progress * SEGMENTS)
   const history = [...state.sessions].reverse()
 
   return (
-    <div className="screen">
-      <header className="topbar">
-        <div>
-          <p className="eyebrow">Hunter sheet</p>
-          <h2>Your stats</h2>
-        </div>
+    <div className="screen rating-screen">
+      <img className="rating-figure" src="/art/figure.jpg" alt="" />
+      <header className="rating-head">
+        <h2>Your Rating</h2>
+        <p>Current rating</p>
       </header>
 
-      <section className="card rating-card">
-        <p className="eyebrow">Total rating</p>
-        <strong>{formatXp(totalXp)}</strong>
-        <span>XP earned</span>
+      <section className="rating-hero">
+        <div className="level-tile">
+          <strong>{level.level}</strong>
+          <span>LEVEL</span>
+        </div>
+        <div className="rating-xp">
+          <strong>{formatXp(totalXp)}</strong>
+          <span>XP earned</span>
+        </div>
       </section>
 
-      <section className="stat-list">
+      <div className="seg-track" aria-hidden="true">
+        {Array.from({ length: SEGMENTS }, (_, index) => (
+          <span key={index} className={index < filled ? 'on' : ''} />
+        ))}
+      </div>
+      <p className="rating-next">{formatXp(level.remaining)} XP to level {level.level + 1}</p>
+
+      <section className="rating-stats">
         {STAT_META.map((stat) => (
-          <article key={stat.key} className="stat-row">
+          <article key={stat.key} className="rating-stat">
             <div>
               <small>{stat.label}</small>
               <p>{stat.blurb}</p>
             </div>
             <strong>{formatXp(stats[stat.key])}</strong>
-            <div className="stat-meter" aria-hidden="true">
-              <span style={{ width: `${Math.round((stats[stat.key] / maxStat) * 100)}%` }} />
-            </div>
           </article>
         ))}
       </section>
 
-      <section className="card">
+      <section className="card history-card">
         <div className="section-head">
           <h3>History</h3>
           <span>{history.length} sessions</span>

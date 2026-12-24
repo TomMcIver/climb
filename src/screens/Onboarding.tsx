@@ -24,76 +24,74 @@ export function Onboarding() {
   }
 
   return (
-    <div className="onboard">
-      <p className="eyebrow">Climb</p>
-      {step === 0 && (
-        <>
-          <h1>
-            Train like
-            <br />
-            a <span>game</span>
-          </h1>
-          <p className="lede">
-            Push-ups, weights, runs, and holds all become one number: XP. Your body weight and the work you do are already inside that score.
-          </p>
-          <div className="xp-preview card">
-            <span>Today&apos;s score</span>
-            <strong>482 XP</strong>
-            <small>Movement + effort + quests</small>
-          </div>
-          <button className="btn primary" onClick={() => setStep(1)}>
-            Create hunter
-          </button>
-        </>
-      )}
-
-      {step === 1 && (
-        <>
-          <h1>
-            What should
-            <br />
-            we call you?
-          </h1>
-          <label className="field">
-            <span>Name</span>
-            <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" autoFocus />
-          </label>
-          <button className="btn primary" disabled={!name.trim()} onClick={() => setStep(2)}>
-            Continue
-          </button>
-        </>
-      )}
-
-      {step === 2 && (
-        <>
-          <h1>
-            Your weight
-            <br />
-            sets the scale
-          </h1>
-          <p className="lede">XP uses body weight so the same push-ups or run count fairly. The number you train against is XP.</p>
-          <div className="unit-toggle" role="group" aria-label="Units">
-            <button className={unit === 'kg' ? 'on' : ''} onClick={() => setUnit('kg')}>
-              kg
+    <div className={`onboard ${step === 0 ? 'art-onboard' : ''}`}>
+      {step === 0 && <img className="onboard-art" src="/art/duo.jpg" alt="" />}
+      <div className="onboard-copy">
+        <p className="eyebrow">Climb</p>
+        {step === 0 && (
+          <>
+            <h1>
+              Level up
+              <br />
+              in <span>real life</span>
+            </h1>
+            <p className="lede">
+              Push-ups, weights, runs, and holds all become one number: XP. Your body weight and the work you do are already inside that score.
+            </p>
+            <button className="btn primary" onClick={() => setStep(1)}>
+              Create hunter
             </button>
-            <button className={unit === 'lb' ? 'on' : ''} onClick={() => setUnit('lb')}>
-              lb
+          </>
+        )}
+
+        {step === 1 && (
+          <>
+            <h1>
+              What should
+              <br />
+              we call you?
+            </h1>
+            <label className="field">
+              <span>Name</span>
+              <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" autoFocus />
+            </label>
+            <button className="btn primary" disabled={!name.trim()} onClick={() => setStep(2)}>
+              Continue
             </button>
-          </div>
-          <label className="field">
-            <span>Body weight</span>
-            <input
-              inputMode="decimal"
-              value={weight}
-              onChange={(event) => setWeight(event.target.value)}
-              placeholder={unit === 'kg' ? '75' : '165'}
-            />
-          </label>
-          <button className="btn primary" disabled={!canFinish} onClick={finish}>
-            Enter the climb
-          </button>
-        </>
-      )}
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <h1>
+              Your weight
+              <br />
+              sets the scale
+            </h1>
+            <p className="lede">XP uses body weight so the same push-ups or run count fairly. The number you train against is XP.</p>
+            <div className="unit-toggle" role="group" aria-label="Units">
+              <button className={unit === 'kg' ? 'on' : ''} onClick={() => setUnit('kg')}>
+                kg
+              </button>
+              <button className={unit === 'lb' ? 'on' : ''} onClick={() => setUnit('lb')}>
+                lb
+              </button>
+            </div>
+            <label className="field">
+              <span>Body weight</span>
+              <input
+                inputMode="decimal"
+                value={weight}
+                onChange={(event) => setWeight(event.target.value)}
+                placeholder={unit === 'kg' ? '75' : '165'}
+              />
+            </label>
+            <button className="btn primary" disabled={!canFinish} onClick={finish}>
+              Enter the climb
+            </button>
+          </>
+        )}
+      </div>
     </div>
   )
 }

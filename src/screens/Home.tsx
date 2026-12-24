@@ -32,6 +32,14 @@ export function Home({ onTrain, onOpenXp, onOpenProfile }: HomeProps) {
         </button>
       </header>
 
+      <section className="home-art">
+        <img src="/art/duo.jpg" alt="" />
+        <div>
+          <p className="eyebrow">Climb</p>
+          <h3>Level up in real life</h3>
+        </div>
+      </section>
+
       <section className="hero-card">
         <div className="hero-top">
           <div>
