@@ -1,4 +1,4 @@
-import { unzipSync } from 'fflate'
+import { Unzip, UnzipInflate, UnzipPassThrough, unzipSync } from 'fflate'
 
 export interface HealthWeight {
   kg: number
@@ -31,6 +31,7 @@ export interface HealthSnapshot {
 }
 
 const LB_TO_KG = 0.45359237
+const FALLBACK_ZIP_BYTES = 32 * 1024 * 1024
 
 function attrs(tag: string): Record<string, string> {
   const out: Record<string, string> = {}
@@ -81,11 +82,23 @@ function durationMinutes(value: number, unit: string): number {
   return value
 }
 
-export function parseHealthXml(xml: string, source: HealthSnapshot['source'] = 'export'): HealthSnapshot {
+function isHealthExportXml(name: string): boolean {
+  const base = name.split('/').pop() ?? name
+  return base === 'export.xml'
+}
+
+interface HealthParser {
+  push: (text: string) => void
+  finish: () => HealthSnapshot
+}
+
+function createHealthParser(source: HealthSnapshot['source']): HealthParser {
   let latestWeight: HealthWeight | null = null
   const days = new Map<string, HealthDay>()
   const workouts: HealthWorkout[] = []
   let recordCount = 0
+  let sawHealth = false
+  let tail = ''
 
   const touch = (day: string): HealthDay => {
     const current = days.get(day) ?? { day, steps: 0, activeKcal: 0 }
@@ -93,31 +106,33 @@ export function parseHealthXml(xml: string, source: HealthSnapshot['source'] = '
     return current
   }
 
-  for (const match of xml.matchAll(/<Record\b([^>]*)\/?>/g)) {
-    const row = attrs(match[1])
-    recordCount += 1
-    const start = parseAppleDate(row.startDate ?? '')
-    if (!start) continue
-    const day = (row.startDate ?? '').slice(0, 10) || dayKey(start)
-    const value = Number(row.value)
-    if (row.type === 'HKQuantityTypeIdentifierBodyMass') {
-      const kg = weightKg(value, row.unit ?? '')
-      if (kg && (!latestWeight || start.getTime() >= new Date(latestWeight.at).getTime())) {
-        latestWeight = { kg, at: start.toISOString(), day: (row.startDate ?? '').slice(0, 10) }
+  const takeTag = (tag: string) => {
+    if (tag.startsWith('<HealthData') || tag.startsWith('<Record') || tag.startsWith('<Workout')) sawHealth = true
+    if (tag.startsWith('<Record')) {
+      const row = attrs(tag)
+      recordCount += 1
+      const start = parseAppleDate(row.startDate ?? '')
+      if (!start) return
+      const day = (row.startDate ?? '').slice(0, 10) || dayKey(start)
+      const value = Number(row.value)
+      if (row.type === 'HKQuantityTypeIdentifierBodyMass') {
+        const kg = weightKg(value, row.unit ?? '')
+        if (kg && (!latestWeight || start.getTime() >= new Date(latestWeight.at).getTime())) {
+          latestWeight = { kg, at: start.toISOString(), day: (row.startDate ?? '').slice(0, 10) }
+        }
+      } else if (row.type === 'HKQuantityTypeIdentifierStepCount' && Number.isFinite(value)) {
+        touch(day).steps += value
+      } else if (row.type === 'HKQuantityTypeIdentifierActiveEnergyBurned') {
+        const kcal = energyKcal(value, row.unit ?? '')
+        if (kcal != null) touch(day).activeKcal += kcal
       }
-    } else if (row.type === 'HKQuantityTypeIdentifierStepCount' && Number.isFinite(value)) {
-      touch(day).steps += value
-    } else if (row.type === 'HKQuantityTypeIdentifierActiveEnergyBurned') {
-      const kcal = energyKcal(value, row.unit ?? '')
-      if (kcal != null) touch(day).activeKcal += kcal
+      return
     }
-  }
-
-  for (const match of xml.matchAll(/<Workout\b([^>]*)>/g)) {
-    const row = attrs(match[1])
+    if (!tag.startsWith('<Workout')) return
+    const row = attrs(tag)
     const start = parseAppleDate(row.startDate ?? '')
     const end = parseAppleDate(row.endDate ?? '')
-    if (!start) continue
+    if (!start) return
     const energy = row.totalEnergyBurned ? energyKcal(Number(row.totalEnergyBurned), row.totalEnergyBurnedUnit ?? 'kcal') : null
     workouts.push({
       activity: activityLabel(row.workoutActivityType ?? 'Workout'),
@@ -130,28 +145,141 @@ export function parseHealthXml(xml: string, source: HealthSnapshot['source'] = '
   }
 
   return {
-    importedAt: new Date().toISOString(),
-    source,
-    latestWeight,
-    days: [...days.values()].sort((a, b) => a.day.localeCompare(b.day)).slice(-60),
-    workouts: workouts.sort((a, b) => b.start.localeCompare(a.start)).slice(0, 40),
-    recordCount,
+    push(text: string) {
+      tail += text
+      let cursor = 0
+      while (cursor < tail.length) {
+        const start = tail.indexOf('<', cursor)
+        if (start < 0) {
+          tail = ''
+          return
+        }
+        const end = tail.indexOf('>', start)
+        if (end < 0) {
+          tail = tail.slice(start)
+          return
+        }
+        takeTag(tail.slice(start, end + 1))
+        cursor = end + 1
+      }
+      tail = ''
+    },
+    finish() {
+      if (tail.includes('<')) takeTag(tail)
+      if (!sawHealth) throw new Error('That file is not an Apple Health export.')
+      return {
+        importedAt: new Date().toISOString(),
+        source,
+        latestWeight,
+        days: [...days.values()].sort((a, b) => a.day.localeCompare(b.day)).slice(-60),
+        workouts: workouts.sort((a, b) => b.start.localeCompare(a.start)).slice(0, 40),
+        recordCount,
+      }
+    },
   }
+}
+
+export function parseHealthXml(xml: string, source: HealthSnapshot['source'] = 'export'): HealthSnapshot {
+  const parser = createHealthParser(source)
+  parser.push(xml)
+  return parser.finish()
+}
+
+async function* fileChunks(file: Blob): AsyncGenerator<Uint8Array> {
+  if (typeof file.stream === 'function') {
+    const reader = file.stream().getReader()
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (value) yield value
+    }
+    return
+  }
+  yield new Uint8Array(await file.arrayBuffer())
+}
+
+async function parseXmlChunks(chunks: AsyncIterable<Uint8Array>): Promise<HealthSnapshot> {
+  const parser = createHealthParser('export')
+  const decoder = new TextDecoder()
+  for await (const chunk of chunks) parser.push(decoder.decode(chunk, { stream: true }))
+  parser.push(decoder.decode())
+  return parser.finish()
+}
+
+async function parseHealthZipStream(chunks: AsyncIterable<Uint8Array>): Promise<HealthSnapshot | null> {
+  const parser = createHealthParser('export')
+  const decoder = new TextDecoder()
+  let found = false
+  let zipError: Error | null = null
+
+  const unzipper = new Unzip((file) => {
+    if (!isHealthExportXml(file.name)) return
+    found = true
+    file.ondata = (error, data, final) => {
+      if (error) {
+        zipError = error
+        return
+      }
+      parser.push(decoder.decode(data, { stream: !final }))
+      if (final) parser.push(decoder.decode())
+    }
+    file.start()
+  })
+  unzipper.register(UnzipInflate)
+  unzipper.register(UnzipPassThrough)
+
+  for await (const chunk of chunks) {
+    unzipper.push(chunk, false)
+    if (zipError) throw zipError
+  }
+  unzipper.push(new Uint8Array(0), true)
+  if (zipError) throw zipError
+  if (!found) return null
+  return parser.finish()
 }
 
 function xmlFromZip(bytes: Uint8Array): string {
   const files = unzipSync(bytes)
-  const name = Object.keys(files).find((path) => path.endsWith('export.xml'))
+  const name = Object.keys(files).find((path) => isHealthExportXml(path))
   if (!name) throw new Error('That zip has no export.xml. In Health, use Export All Health Data.')
   return new TextDecoder().decode(files[name])
 }
 
-export async function parseHealthFile(file: File): Promise<HealthSnapshot> {
-  const bytes = new Uint8Array(await file.arrayBuffer())
-  const zipped = file.name.toLowerCase().endsWith('.zip') || (bytes[0] === 0x50 && bytes[1] === 0x4b)
-  const xml = zipped ? xmlFromZip(bytes) : new TextDecoder().decode(bytes)
-  if (!xml.includes('<HealthData') && !xml.includes('<Record')) {
-    throw new Error('That file is not an Apple Health export.')
+async function readAll(chunks: AsyncIterable<Uint8Array>, limit: number): Promise<Uint8Array | null> {
+  const parts: Uint8Array[] = []
+  let size = 0
+  for await (const chunk of chunks) {
+    size += chunk.byteLength
+    if (size > limit) return null
+    parts.push(chunk)
   }
-  return parseHealthXml(xml, 'export')
+  const out = new Uint8Array(size)
+  let offset = 0
+  for (const part of parts) {
+    out.set(part, offset)
+    offset += part.byteLength
+  }
+  return out
+}
+
+export async function parseHealthFile(file: File): Promise<HealthSnapshot> {
+  const head = new Uint8Array(await file.slice(0, 4).arrayBuffer())
+  const zipped = file.name.toLowerCase().endsWith('.zip') || (head[0] === 0x50 && head[1] === 0x4b)
+  if (!zipped) return parseXmlChunks(fileChunks(file))
+
+  try {
+    const streamed = await parseHealthZipStream(fileChunks(file))
+    if (streamed) return streamed
+  } catch (error) {
+    if (file.size > FALLBACK_ZIP_BYTES) {
+      throw error instanceof Error ? error : new Error('Could not read that Health export.')
+    }
+  }
+
+  if (file.size > FALLBACK_ZIP_BYTES) {
+    throw new Error('That zip has no export.xml. In Health, use Export All Health Data.')
+  }
+  const bytes = await readAll(fileChunks(file), FALLBACK_ZIP_BYTES)
+  if (!bytes) throw new Error('That zip has no export.xml. In Health, use Export All Health Data.')
+  return parseHealthXml(xmlFromZip(bytes), 'export')
 }

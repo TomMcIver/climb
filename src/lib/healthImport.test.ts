@@ -1,5 +1,6 @@
+import { zipSync, strToU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { parseHealthXml } from './healthImport'
+import { parseHealthFile, parseHealthXml } from './healthImport'
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <HealthData locale="en_NZ">
@@ -21,5 +22,23 @@ describe('Apple Health export', () => {
     expect(snapshot.days.find((day) => day.day === '2026-12-24')?.activeKcal).toBe(140)
     expect(snapshot.workouts[0]?.activity).toBe('Traditional Strength Training')
     expect(snapshot.workouts[0]?.minutes).toBe(42)
+  })
+
+  it('reads a Health zip the way an iPhone export is saved', async () => {
+    const zipped = zipSync({
+      'apple_health_export/export.xml': strToU8(xml),
+      'apple_health_export/export_cda.xml': strToU8('<ClinicalDocument />'),
+    })
+    const file = new File([zipped], 'export.zip', { type: 'application/zip' })
+    const snapshot = await parseHealthFile(file)
+    expect(snapshot.latestWeight?.kg).toBeCloseTo(81.2, 5)
+    expect(snapshot.recordCount).toBe(5)
+  })
+
+  it('still reads records when a tag is split across reads', async () => {
+    const file = new File([xml], 'export.xml', { type: 'text/xml' })
+    const snapshot = await parseHealthFile(file)
+    expect(snapshot.latestWeight?.kg).toBeCloseTo(81.2, 5)
+    expect(snapshot.days[0]?.steps).toBe(2000)
   })
 })

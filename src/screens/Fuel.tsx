@@ -124,16 +124,17 @@ export function Fuel() {
           <span>{healthAccessLabel()}</span>
         </div>
         <p className="muted">
-          Safari cannot open Apple Health. Export from the Health app, then import that file here. Body weight from Health is what workout XP uses. Steps and workouts stay on this screen. Workout XP still comes from the sets you log, because Health does not include reps and load.
+          On iPhone, open Health, tap your picture, then Export All Health Data. Save the zip, then import it here. Body weight from Health is what workout XP uses. Steps and workouts stay on this screen. Workout XP still comes from the sets you log, because Health does not include reps and load.
         </p>
         <div className="chip-row">
           <label className="btn ghost file-btn">
             {busy ? 'Reading…' : 'Import Health export'}
             <input
               type="file"
-              accept=".zip,.xml,application/zip,text/xml"
+              accept=".zip,.xml,application/zip,application/x-zip-compressed,text/xml,application/xml,application/octet-stream"
               onChange={(event) => {
                 const file = event.target.files?.[0]
+                event.target.value = ''
                 if (file) void importHealth(file)
               }}
             />

@@ -30,7 +30,11 @@ export function loadState(): GameState {
 }
 
 export function saveState(state: GameState): void {
-  localStorage.setItem(KEY, JSON.stringify(state))
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state))
+  } catch {
+    // iPhone Safari private mode can refuse storage. The session still runs in memory.
+  }
 }
 
 export function clearState(): void {

@@ -75,6 +75,8 @@ export function Scanner({ onClose }: { onClose: () => void }) {
   const [depthNote, setDepthNote] = useState<string | null>(null)
   const topImage = useRef<HTMLImageElement | null>(null)
   const sideImage = useRef<HTMLImageElement | null>(null)
+  const [topSize, setTopSize] = useState<{ w: number; h: number } | null>(null)
+  const [sideSize, setSideSize] = useState<{ w: number; h: number } | null>(null)
 
   const plateDiameterCm = Number(plate)
   const foods = searchFoods(query).slice(0, 8)
@@ -242,12 +244,13 @@ export function Scanner({ onClose }: { onClose: () => void }) {
             <input
               type="file"
               accept="image/*"
-              capture="environment"
               onChange={(event) => {
                 const file = event.target.files?.[0]
+                event.target.value = ''
                 if (!file) return
                 setTopUrl(URL.createObjectURL(file))
                 setTopScale([])
+                setTopSize(null)
                 setMarkMode('plate')
               }}
             />
@@ -257,13 +260,14 @@ export function Scanner({ onClose }: { onClose: () => void }) {
             <input
               type="file"
               accept="image/*"
-              capture="environment"
               onChange={(event) => {
                 const file = event.target.files?.[0]
+                event.target.value = ''
                 if (!file) return
                 setSideUrl(URL.createObjectURL(file))
                 setSideScale([])
                 setSideHeight([])
+                setSideSize(null)
                 setMarkMode('side-scale')
               }}
             />
@@ -281,7 +285,20 @@ export function Scanner({ onClose }: { onClose: () => void }) {
               <span>{markMode === 'plate' ? 'Tap both plate edges' : 'Tap around the food'}</span>
             </div>
             <div className="photo-stage" onClick={onTopClick}>
-              <img ref={topImage} src={topUrl} alt="Top view of the meal" />
+              <img
+                ref={topImage}
+                src={topUrl}
+                alt="Top view of the meal"
+                onLoad={(event) => setTopSize({ w: event.currentTarget.naturalWidth, h: event.currentTarget.naturalHeight })}
+              />
+              {topSize && (
+                <PhotoMarks
+                  width={topSize.w}
+                  height={topSize.h}
+                  points={topScale}
+                  polygon={active?.polygon ?? []}
+                />
+              )}
             </div>
             <p className="muted">
               {topScale.length < 2
@@ -298,7 +315,20 @@ export function Scanner({ onClose }: { onClose: () => void }) {
               <span>{markMode === 'side-scale' ? 'Tap the plate width' : 'Tap base and top of the food'}</span>
             </div>
             <div className="photo-stage" onClick={onSideClick}>
-              <img ref={sideImage} src={sideUrl} alt="Side view of the meal" />
+              <img
+                ref={sideImage}
+                src={sideUrl}
+                alt="Side view of the meal"
+                onLoad={(event) => setSideSize({ w: event.currentTarget.naturalWidth, h: event.currentTarget.naturalHeight })}
+              />
+              {sideSize && (
+                <PhotoMarks
+                  width={sideSize.w}
+                  height={sideSize.h}
+                  points={[...sideScale, ...sideHeight]}
+                  polygon={[]}
+                />
+              )}
             </div>
           </div>
         )}
@@ -419,6 +449,37 @@ export function Scanner({ onClose }: { onClose: () => void }) {
         </button>
       </div>
     </div>
+  )
+}
+
+function PhotoMarks({
+  width,
+  height,
+  points,
+  polygon,
+}: {
+  width: number
+  height: number
+  points: Point[]
+  polygon: Point[]
+}) {
+  return (
+    <svg className="photo-marks" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+      {polygon.length > 1 && (
+        <polyline
+          points={[...polygon, polygon[0]].map((point) => `${point.x},${point.y}`).join(' ')}
+          fill="rgba(255, 106, 26, 0.18)"
+          stroke="#ff6a1a"
+          strokeWidth={Math.max(3, width / 180)}
+        />
+      )}
+      {points.map((point, index) => (
+        <circle key={`${point.x}-${point.y}-${index}`} cx={point.x} cy={point.y} r={Math.max(6, width / 90)} fill="#ff6a1a" />
+      ))}
+      {polygon.map((point, index) => (
+        <circle key={`food-${point.x}-${point.y}-${index}`} cx={point.x} cy={point.y} r={Math.max(5, width / 110)} fill="#e7c27a" />
+      ))}
+    </svg>
   )
 }
 
