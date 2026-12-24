@@ -33,6 +33,9 @@ export function Fuel() {
   const health = state.health
   const recentDays = health?.days.slice(-7) ?? []
   const latestDay = recentDays[recentDays.length - 1]
+  const healthWeightKg = health?.latestWeight?.kg
+  const usingHealthWeight =
+    profile != null && healthWeightKg != null && Math.abs(profile.bodyWeightKg - healthWeightKg) < 0.05
 
   async function importHealth(file: File) {
     setBusy(true)
@@ -155,9 +158,10 @@ export function Fuel() {
                   <strong>{health.latestWeight.kg.toFixed(1)} kg</strong>
                   <p>Latest Health weight, {health.latestWeight.day || formatDay(health.latestWeight.at)}</p>
                 </div>
-                <button className="btn ghost" onClick={applyHealthWeight}>
-                  Use for XP
+                <button className="btn ghost" disabled={usingHealthWeight} onClick={applyHealthWeight}>
+                  {usingHealthWeight ? `Using ${health.latestWeight.kg.toFixed(1)} kg` : 'Use for XP'}
                 </button>
+                {usingHealthWeight && <p className="muted">Workout XP now uses this Health weight.</p>}
               </div>
             )}
             {latestDay && (
