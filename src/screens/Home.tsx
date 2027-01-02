@@ -7,9 +7,10 @@ interface HomeProps {
   onTrain: () => void
   onOpenXp: () => void
   onOpenProfile: () => void
+  onOpenBody: () => void
 }
 
-export function Home({ onTrain, onOpenXp, onOpenProfile }: HomeProps) {
+export function Home({ onTrain, onOpenXp, onOpenProfile, onOpenBody }: HomeProps) {
   const { state, totalXp, seasonXp, streak, quests } = useGame()
   const profile = state.profile
   if (!profile) return null
@@ -27,9 +28,12 @@ export function Home({ onTrain, onOpenXp, onOpenProfile }: HomeProps) {
           <p className="eyebrow">Season live</p>
           <h2>{profile.name}</h2>
         </div>
-        <button className="ghost-chip" onClick={onOpenProfile}>
-          {rankLabel(level.level)}
-        </button>
+        <div className="home-tools">
+          <button className="ghost-chip" onClick={onOpenBody}>Body</button>
+          <button className="ghost-chip" aria-label="Edit profile" onClick={onOpenProfile}>
+            {rankLabel(level.level)}
+          </button>
+        </div>
       </header>
 
       <section className="home-art">

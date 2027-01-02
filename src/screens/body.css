@@ -1,0 +1,120 @@
+.home-tools,
+.nudge,
+.body-opt-in {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-tools {
+  flex-shrink: 0;
+}
+
+.home-tools button,
+.body-screen button {
+  min-height: 44px;
+}
+
+.body-screen .chip {
+  font-size: 14px;
+}
+
+.phone:has(.body-screen[data-editing="true"]) .tabbar {
+  visibility: hidden;
+}
+
+.body-screen[data-editing="true"] {
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  scroll-padding-block: 16px;
+}
+
+.body-link {
+  position: relative;
+}
+
+.body-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.body-stack .muted,
+.body-screen > .muted,
+.body-steps {
+  color: #bcb8ae;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.body-steps {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.body-steps li + li {
+  margin-top: 10px;
+}
+
+.body-steps li::marker,
+.body-entry small {
+  color: var(--gold);
+}
+
+.body-entry {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: grid;
+  gap: 6px;
+}
+
+.body-opt-in {
+  line-height: 1.45;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.body-opt-in input {
+  flex: 0 0 24px;
+  height: 24px;
+  accent-color: var(--orange);
+}
+
+.metric-value {
+  font: 38px/1.1 "Bebas Neue", sans-serif;
+  color: var(--orange);
+}
+
+.body-fields,
+.outline-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.body-view {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.silhouette {
+  padding: 0;
+  border: 0;
+  background: #09090e;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #32323e;
+  overflow: hidden;
+  width: 100%;
+}
+
+.silhouette svg {
+  display: block;
+  width: 100%;
+}
+
+.nudge button {
+  flex: 1;
+  font-size: 18px;
+}

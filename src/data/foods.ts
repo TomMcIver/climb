@@ -1,14 +1,11 @@
-export type FoodForm = 'pile' | 'solid' | 'liquid'
+import type { FoodForm, Nutrients } from '../types'
+export type { FoodForm } from '../types'
 
-export interface Food {
+export interface Food extends Nutrients {
   id: string
   name: string
-  fdcId: number
+  fdcId?: number
   preparation: string
-  kcal: number
-  protein: number
-  carb: number
-  fat: number
   /** USDA household cup weight, grams. Used for pile density. */
   cupGrams?: number
   /** Density of an intact piece, g/ml, when a published solid density exists. */

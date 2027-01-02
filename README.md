@@ -11,18 +11,23 @@ XP folds in:
 
 You train against that one number. Levels, ranks, daily quests, streaks, and stats all come from XP.
 
-Meals are logged by weight. A scale is the accurate path. Without a scale, Climb measures the plate diameter, the food area from a top photo, and the height from a side photo, then converts volume to grams with USDA density. The result is a gram range, not a single guessed calorie number from one picture. Oil soaked into food still has to be logged separately.
+## iPhone
 
-Safari on iPhone cannot open Apple Health or LiDAR directly. On iPhone, open Health, tap your picture, export all health data, then import that zip in Fuel. Body weight from that export can be applied to XP. Add Climb to the Home Screen from Safari to open it like an app. Live HealthKit and LiDAR are used only when a native iPhone shell provides them.
+The [Xcode project and device instructions](ios/README.md) cover installation, signing, optional read-only HealthKit and checking the camera on an iPhone. The native app bundles the web interface and uses the rear LiDAR camera through ARKit. It runs offline.
 
-The meal scanner does not guess calories from one photo. You choose the food, then weigh it or measure the plate, top view, and side height.
+Safari and Home Screen installations support photo measurements, weighed portions, tape measurements and Apple Health export imports. Live HealthKit and LiDAR require the native build. Each installation keeps its own local progress. Camera images, depth grids and outlines are discarded after use.
 
-Progress is saved in this browser on this device.
+## Fuel and body measurements
+
+- In **Fuel**, choose each food and its preparation. Weigh it for the best result, use a piece or spoon weight where available, or enter a packet label per 100 g in kcal or kJ.
+- For a supported food, **LiDAR** uses three bare plate points and your outline to estimate volume. **Use same plate** lets you mark another food without rescanning. **Measured** uses the plate diameter, top area, side height and shape. Only foods with density data can convert volume to weight. Ranges are estimates, and absorbed oil must be logged separately.
+- Expand saved meals for portion details. Pick an earlier date to review daily totals. Import Apple Health XML or ZIP files and explicitly choose whether to use the latest weight for XP.
+- Open **Body** from Home or Stats to log tape measurements or review a guided front and side scan. LiDAR estimates circumference from two outlines. Compare against a tape and use the same pose over time.
 
 ## Run
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -30,4 +35,14 @@ npm run dev
 
 ```bash
 npm test
+npm run lint
+npm run build
+npx playwright install webkit
+npm run test:iphone
 ```
+
+The WebKit tests exercise the production iPhone bundle with simulated native replies. A physical device is required for ARKit, camera permission, spoken cues and accuracy checks.
+
+## Build for iPhone
+
+Run `npm run ios:prepare` before opening `ios/Climb.xcodeproj` on a Mac. Re-run it after editing the web app. To transfer a ready-to-open project from another computer, run `npm run ios:package` and copy `ios/build/Climb-iPhone.zip` to the Mac. Both commands regenerate `ios/Climb/Web`. Generated files are ignored by Git.

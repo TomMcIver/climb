@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { displayToKg } from '../lib/format'
+import { displayToKg, kgToDisplay, readHeight } from '../lib/format'
 import { useGame } from '../state/GameContext'
 import type { UnitSystem } from '../types'
 
@@ -9,9 +9,18 @@ export function Onboarding() {
   const [name, setName] = useState('')
   const [unit, setUnit] = useState<UnitSystem>('kg')
   const [weight, setWeight] = useState('75')
+  const [height, setHeight] = useState('')
 
-  const weightValue = Number(weight)
-  const canFinish = name.trim().length > 0 && Number.isFinite(weightValue) && weightValue > 0
+  const weightValue = Number(weight.replace(',', '.'))
+  const heightCm = readHeight(height)
+  const canFinish = name.trim().length > 0 && Number.isFinite(weightValue) && weightValue > 0 &&
+    (!height.trim() || heightCm !== undefined)
+
+  function changeUnit(next: UnitSystem) {
+    if (unit === next) return
+    if (weightValue > 0) setWeight(String(kgToDisplay(displayToKg(weightValue, unit), next)))
+    setUnit(next)
+  }
 
   function finish() {
     if (!canFinish) return
@@ -19,6 +28,7 @@ export function Onboarding() {
       name: name.trim(),
       unit,
       bodyWeightKg: displayToKg(weightValue, unit),
+      heightCm,
       createdAt: new Date().toISOString(),
     })
   }
@@ -68,12 +78,12 @@ export function Onboarding() {
               <br />
               sets the scale
             </h1>
-            <p className="lede">XP uses body weight so the same push-ups or run count fairly. The number you train against is XP.</p>
+            <p className="lede">Weight affects workout XP. Height helps check the fit of a full-body scan.</p>
             <div className="unit-toggle" role="group" aria-label="Units">
-              <button className={unit === 'kg' ? 'on' : ''} onClick={() => setUnit('kg')}>
+              <button className={unit === 'kg' ? 'on' : ''} onClick={() => changeUnit('kg')}>
                 kg
               </button>
-              <button className={unit === 'lb' ? 'on' : ''} onClick={() => setUnit('lb')}>
+              <button className={unit === 'lb' ? 'on' : ''} onClick={() => changeUnit('lb')}>
                 lb
               </button>
             </div>
@@ -86,6 +96,11 @@ export function Onboarding() {
                 placeholder={unit === 'kg' ? '75' : '165'}
               />
             </label>
+            <label className="field">
+              <span>Height in cm · optional</span>
+              <input inputMode="decimal" value={height} onChange={(event) => setHeight(event.target.value)} placeholder="e.g. 175" />
+            </label>
+            {height.trim() && !heightCm && <p className="warn">Check your height in centimetres.</p>}
             <button className="btn primary" disabled={!canFinish} onClick={finish}>
               Enter the climb
             </button>

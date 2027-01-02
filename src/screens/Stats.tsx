@@ -5,7 +5,7 @@ import { useGame, useStats } from '../state/GameContext'
 
 const SEGMENTS = 18
 
-export function Stats() {
+export function Stats({ onOpenBody }: { onOpenBody: () => void }) {
   const { state, totalXp } = useGame()
   const stats = useStats()
   const level = levelFromXp(totalXp)
@@ -37,6 +37,8 @@ export function Stats() {
         ))}
       </div>
       <p className="rating-next">{formatXp(level.remaining)} XP to level {level.level + 1}</p>
+
+      <button className="btn secondary body-link" onClick={onOpenBody}>Body measurements</button>
 
       <section className="rating-stats">
         {STAT_META.map((stat) => (

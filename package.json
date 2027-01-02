@@ -6,11 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "ios:prepare": "tsc -b && vite build --outDir ios/Climb/Web",
+    "ios:package": "npm run ios:prepare && node scripts/package-ios.mjs",
+    "test:iphone": "npm run ios:prepare && node --test checks/iphone.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/bebas-neue": "^6.0.0",
     "fflate": "^0.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -21,6 +26,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.98.0",
+    "playwright": "1.61.1",
     "typescript": "~7.1.2",
     "vite": "^8.4.5",
     "vitest": "^3.2.7"

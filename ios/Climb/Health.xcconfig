@@ -1,0 +1,4 @@
+// Optional read-only Apple Health support. The default build needs no HealthKit capability.
+// To enable it with a supported signing team, uncomment the two settings below.
+// CODE_SIGN_ENTITLEMENTS = Climb/Climb.entitlements
+// SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) CLIMB_HEALTHKIT

@@ -1,55 +1,12 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { getExercise } from '../data/exercises'
 import { uid } from '../lib/format'
-import { currentStreak, seasonXp, statScores, totalXp } from '../lib/progress'
+import { currentStreak, seasonXp, totalXp } from '../lib/progress'
 import { newlyCompletedQuestXp, questProgress } from '../lib/quests'
-import { clearState, loadState, saveState } from '../lib/storage'
+import { EMPTY_STATE, hasUnsavedChanges, loadState, saveState, subscribeToSaves } from '../lib/storage'
 import { buildBreakdown, emptySet, scoreSessionExercises } from '../lib/xp'
-import type {
-  ActiveSession,
-  GameState,
-  HealthSnapshot,
-  LoggedSet,
-  MealLog,
-  Profile,
-  QuestProgress,
-  SessionExercise,
-  WorkoutSession,
-} from '../types'
-
-interface FinishResult {
-  session: WorkoutSession
-  leveledFrom: number
-  leveledTo: number
-  questIds: string[]
-}
-
-interface GameContextValue {
-  state: GameState
-  totalXp: number
-  seasonXp: number
-  streak: number
-  quests: QuestProgress[]
-  liveXp: number
-  startSession: () => void
-  addExercise: (exerciseId: string) => void
-  removeExercise: (exerciseId: string) => void
-  addSet: (exerciseId: string) => void
-  updateSet: (exerciseId: string, setId: string, patch: Partial<LoggedSet>) => void
-  removeSet: (exerciseId: string, setId: string) => void
-  discardSession: () => void
-  finishSession: () => FinishResult | null
-  saveProfile: (profile: Profile) => void
-  resetGame: () => void
-  logMeal: (meal: MealLog) => void
-  deleteMeal: (mealId: string) => void
-  saveHealth: (health: HealthSnapshot) => void
-  applyHealthWeight: () => void
-  lastResult: FinishResult | null
-  clearResult: () => void
-}
-
-const GameContext = createContext<GameContextValue | null>(null)
+import type { ActiveSession, SessionExercise, WorkoutSession } from '../types'
+import { GameContext, type FinishResult, type GameContextValue } from './GameContext'
 
 function updateActive(
   session: ActiveSession,
@@ -63,10 +20,14 @@ function updateActive(
 }
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<GameState>(() => loadState())
+  const [state, setState] = useState(loadState)
+  const previous = useRef(state)
+  const unsaved = useSyncExternalStore(subscribeToSaves, hasUnsavedChanges)
   const [lastResult, setLastResult] = useState<FinishResult | null>(null)
 
   useEffect(() => {
+    if (previous.current === state) return
+    previous.current = state
     saveState(state)
   }, [state])
 
@@ -204,6 +165,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
       saveProfile: (profile) => {
         setState((current) => ({ ...current, profile }))
       },
+      saveBodyRecord: (record) => {
+        setState((current) => ({
+          ...current,
+          profile: current.profile && record.heightCm ? { ...current.profile, heightCm: record.heightCm } : current.profile,
+          bodyRecords: [record, ...current.bodyRecords],
+        }))
+      },
+      deleteBodyRecord: (id) => {
+        setState((current) => ({ ...current, bodyRecords: current.bodyRecords.filter((record) => record.id !== id) }))
+      },
       logMeal: (meal) => {
         setState((current) => ({ ...current, meals: [meal, ...current.meals] }))
       },
@@ -223,23 +194,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
         })
       },
       resetGame: () => {
-        clearState()
         setLastResult(null)
-        setState({ profile: null, sessions: [], activeSession: null, claimedQuestIds: [], meals: [], health: null })
+        setState({ ...EMPTY_STATE })
       },
     }
   }, [state, lastResult])
 
-  return <GameContext.Provider value={value}>{children}</GameContext.Provider>
-}
-
-export function useGame(): GameContextValue {
-  const value = useContext(GameContext)
-  if (!value) throw new Error('useGame must be used within GameProvider')
-  return value
-}
-
-export function useStats() {
-  const { state } = useGame()
-  return statScores(state.sessions)
+  return <GameContext.Provider value={value}>
+    {children}
+    {unsaved && <div className="save-warning" role="alert">
+      <span>Changes not saved. Check device storage before closing Climb.</span>
+      <button className="ghost-chip" onClick={() => saveState(state)}>Retry save</button>
+    </div>}
+  </GameContext.Provider>
 }

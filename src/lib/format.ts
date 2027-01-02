@@ -10,6 +10,11 @@ export function displayToKg(value: number, unit: UnitSystem): number {
   return value
 }
 
+export function readHeight(value: string): number | undefined {
+  const cm = Number(value.trim().replace(',', '.'))
+  return cm >= 50 && cm <= 260 ? cm : undefined
+}
+
 export function formatWeight(kg: number, unit: UnitSystem): string {
   const value = kgToDisplay(kg, unit)
   const rounded = Number.isInteger(value) ? String(value) : value.toFixed(1)

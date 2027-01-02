@@ -60,8 +60,23 @@ export interface ActiveSession {
 export interface Profile {
   name: string
   bodyWeightKg: number
+  heightCm?: number
   unit: UnitSystem
   createdAt: string
+}
+
+export type BodyRegion = 'full' | 'torso' | 'head' | 'arm' | 'thigh' | 'calf'
+export type BodySite = 'chest' | 'waist' | 'hips' | 'head' | 'arm' | 'thigh' | 'calf'
+
+export interface BodyRecord {
+  id: string
+  recordedAt: string
+  method: BodyRegion | 'tape'
+  side?: 'left' | 'right'
+  weightKg: number
+  heightCm?: number
+  girthsCm: Partial<Record<BodySite, number>>
+  estimatedFatPercent?: number
 }
 
 export interface Quest {
@@ -82,7 +97,14 @@ export interface QuestProgress extends Quest {
 export type FoodForm = 'pile' | 'solid' | 'liquid'
 export type PortionMethod = 'scale' | 'volume' | 'depth' | 'count' | 'spoon'
 
-export interface MealItem {
+export interface Nutrients {
+  kcal: number
+  protein: number
+  carb: number
+  fat: number
+}
+
+export interface MealItem extends Nutrients {
   id: string
   foodId: string
   name: string
@@ -91,12 +113,9 @@ export interface MealItem {
   grams: number
   gramsLow: number
   gramsHigh: number
-  kcal: number
   kcalLow: number
   kcalHigh: number
-  protein: number
-  carb: number
-  fat: number
+  labelPer100g?: Nutrients
   volumeCm3: number | null
 }
 
@@ -124,8 +143,8 @@ export interface HealthWorkout {
 
 export interface HealthDay {
   day: string
-  steps: number
-  activeKcal: number
+  steps: number | null
+  activeKcal: number | null
 }
 
 export interface HealthSnapshot {
@@ -139,6 +158,7 @@ export interface HealthSnapshot {
 
 export interface GameState {
   profile: Profile | null
+  bodyRecords: BodyRecord[]
   sessions: WorkoutSession[]
   activeSession: ActiveSession | null
   claimedQuestIds: string[]

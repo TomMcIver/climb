@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { displayToKg, formatWeight, kgToDisplay } from '../lib/format'
+import { displayToKg, formatWeight, kgToDisplay, readHeight } from '../lib/format'
 import { useGame } from '../state/GameContext'
 import type { UnitSystem } from '../types'
 
@@ -44,18 +44,21 @@ export function ProfileSheet({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState(profile?.name ?? '')
   const [unit, setUnit] = useState<UnitSystem>(profile?.unit ?? 'kg')
   const [weight, setWeight] = useState(profile ? String(kgToDisplay(profile.bodyWeightKg, profile.unit)) : '75')
+  const [height, setHeight] = useState(String(profile?.heightCm ?? ''))
+  const heightCm = readHeight(height)
+  const value = Number(weight.replace(',', '.'))
+  const invalid = !name.trim() || !Number.isFinite(value) || value <= 0 || (!!height.trim() && !heightCm)
 
   if (!profile) return null
 
   function save() {
-    if (!profile) return
-    const value = Number(weight)
-    if (!name.trim() || !Number.isFinite(value) || value <= 0) return
+    if (!profile || invalid) return
     saveProfile({
       ...profile,
       name: name.trim(),
       unit,
       bodyWeightKg: displayToKg(value, unit),
+      heightCm,
     })
     onClose()
   }
@@ -74,7 +77,7 @@ export function ProfileSheet({ onClose }: { onClose: () => void }) {
           <button
             className={unit === 'kg' ? 'on' : ''}
             onClick={() => {
-              const kg = displayToKg(Number(weight) || 0, unit)
+              const kg = displayToKg(value || 0, unit)
               setUnit('kg')
               setWeight(String(kgToDisplay(kg, 'kg')))
             }}
@@ -84,7 +87,7 @@ export function ProfileSheet({ onClose }: { onClose: () => void }) {
           <button
             className={unit === 'lb' ? 'on' : ''}
             onClick={() => {
-              const kg = displayToKg(Number(weight) || 0, unit)
+              const kg = displayToKg(value || 0, unit)
               setUnit('lb')
               setWeight(String(kgToDisplay(kg, 'lb')))
             }}
@@ -96,13 +99,18 @@ export function ProfileSheet({ onClose }: { onClose: () => void }) {
           <span>Body weight</span>
           <input inputMode="decimal" value={weight} onChange={(event) => setWeight(event.target.value)} />
         </label>
-        <button className="btn primary" onClick={save}>
+        <label className="field">
+          <span>Height in cm · optional</span>
+          <input inputMode="decimal" value={height} onChange={(event) => setHeight(event.target.value)} />
+        </label>
+        {height.trim() && !heightCm && <p className="warn">Check your height in centimetres.</p>}
+        <button className="btn primary" disabled={invalid} onClick={save}>
           Save
         </button>
         <button
           className="btn ghost"
           onClick={() => {
-            if (window.confirm('Reset Climb and clear workouts, meals, and imported Health data?')) {
+            if (window.confirm('Reset Climb and clear workouts, body measurements, meals, and imported Health data?')) {
               resetGame()
               onClose()
             }

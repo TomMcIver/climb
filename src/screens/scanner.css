@@ -1,0 +1,93 @@
+.scanner-sheet {
+  overscroll-behavior: contain;
+  padding: 18px 14px;
+  overflow-wrap: anywhere;
+}
+
+.scanner-sheet > * {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.scanner-sheet h2 {
+  font-size: 36px;
+  margin-top: 4px;
+}
+
+.scanner-sheet button,
+.scanner-sheet .file-btn {
+  min-height: 44px;
+}
+
+.scanner-sheet .chip,
+.scanner-sheet .muted {
+  font-size: 14px;
+}
+
+.scanner-sheet .muted {
+  color: #bcb8ae;
+}
+
+.food-card,
+.portion-result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.portion-result {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  gap: 4px;
+}
+
+.photo-inputs,
+.portion-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.portion-fields label {
+  justify-content: space-between;
+}
+
+.photo-inputs .file-btn {
+  padding: 12px 4px;
+  text-align: center;
+}
+
+.file-btn input {
+  width: 100%;
+  height: 100%;
+}
+
+.photo-stage {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  flex: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.photo-stage img {
+  pointer-events: none;
+}
+
+.scanner-sheet .unit-toggle button:disabled {
+  opacity: 0.5;
+}
+
+.depth-sheet .photo-stage {
+  width: min(100%, 40dvh);
+  align-self: center;
+}
+
+@media (max-width: 360px) {
+  .scanner-sheet .food-card {
+    padding: 12px;
+  }
+}

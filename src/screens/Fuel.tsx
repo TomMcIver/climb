@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { formatDay, formatTime, todayKey } from '../lib/format'
 import { parseHealthFile } from '../lib/healthImport'
 import { healthAccessLabel, nativeBridge } from '../lib/native'
+import { mealTotals, methodLabel } from '../lib/meal'
 import { useGame } from '../state/GameContext'
 import { Scanner } from './Scanner'
 
@@ -11,26 +12,30 @@ export function Fuel() {
   const [healthError, setHealthError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const profile = state.profile
-  const today = todayKey()
+  const [today, setToday] = useState(() => todayKey())
+  const [chosenDay, setChosenDay] = useState('')
+  useEffect(() => {
+    const refresh = () => setToday(todayKey())
+    const interval = window.setInterval(refresh, 60_000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
+  const days = [...new Set(state.meals.map((meal) => todayKey(new Date(meal.eatenAt))))].filter((day) => day !== today)
+  const day = days.includes(chosenDay) ? chosenDay : today
+  const meals = state.meals.filter((meal) => todayKey(new Date(meal.eatenAt)) === day)
+  const totals = mealTotals(meals.flatMap((meal) => meal.items))
 
-  const todaysMeals = state.meals.filter((meal) => todayKey(new Date(meal.eatenAt)) === today)
-  const totals = useMemo(() => {
-    return todaysMeals.reduce(
-      (sum, meal) => {
-        for (const item of meal.items) {
-          sum.kcal += item.kcal
-          sum.kcalLow += item.kcalLow
-          sum.kcalHigh += item.kcalHigh
-          sum.protein += item.protein
-          sum.grams += item.grams
-        }
-        return sum
-      },
-      { kcal: 0, kcalLow: 0, kcalHigh: 0, protein: 0, grams: 0 },
-    )
-  }, [todaysMeals])
+  function openScanner() {
+    setToday(todayKey())
+    setChosenDay('')
+    setScannerOpen(true)
+  }
 
   const health = state.health
+  const liveHealth = nativeBridge()?.readHealth
   const recentDays = health?.days.slice(-7) ?? []
   const latestDay = recentDays[recentDays.length - 1]
   const healthWeightKg = health?.latestWeight?.kg
@@ -66,55 +71,74 @@ export function Fuel() {
   if (!profile) return null
 
   return (
-    <div className="screen fuel-screen">
+    <>
+    <div className="screen fuel-screen" inert={scannerOpen}>
       <header className="topbar">
         <div>
           <p className="eyebrow">Fuel</p>
           <h2>Meals</h2>
         </div>
-        <button className="ghost-chip" onClick={() => setScannerOpen(true)}>
+        <button className="ghost-chip" onClick={openScanner}>
           Scan
         </button>
       </header>
 
       <section className="hero-card compact">
-        <p className="eyebrow">Today</p>
+        <div className="section-head">
+          <p className="eyebrow">{day === today ? 'Today' : 'Daily totals'}</p>
+          {days.length > 0 && <select className="meal-day" aria-label="Meal history date" value={day}
+            onChange={(event) => setChosenDay(event.target.value === today ? '' : event.target.value)}>
+            <option value={today}>Today</option>
+            {days.map((key) => <option key={key} value={key}>{key}</option>)}
+          </select>}
+        </div>
         <h1>{Math.round(totals.kcal)} kcal</h1>
         <p className="lede">
           {totals.kcalLow !== totals.kcalHigh
             ? `Range ${Math.round(totals.kcalLow)}–${Math.round(totals.kcalHigh)} kcal. `
             : ''}
-          {Math.round(totals.protein)} g protein · {Math.round(totals.grams)} g food
+          {Math.round(totals.grams)} g food
         </p>
+        <div className="meal-macros">
+          <span>{Math.round(totals.protein)} g protein</span>
+          <span>{Math.round(totals.carb)} g carbs</span>
+          <span>{Math.round(totals.fat)} g fat</span>
+        </div>
       </section>
 
-      <button className="btn primary" onClick={() => setScannerOpen(true)}>
-        Measure a meal
+      <button className="btn primary" onClick={openScanner}>
+        {day === today ? 'Measure a meal' : 'Log a meal for today'}
       </button>
 
       <section className="card">
         <div className="section-head">
-          <h3>Logged today</h3>
-          <span>{todaysMeals.length}</span>
+          <h3>{day === today ? 'Logged today' : 'Logged meals'}</h3>
+          <span>{meals.length}</span>
         </div>
-        {todaysMeals.length === 0 ? (
-          <p className="muted">Nothing logged yet. Weigh the food, or measure the plate, top, and side.</p>
+        {meals.length === 0 ? (
+          <p className="muted">Nothing logged yet. Pick a food to weigh or measure your first portion.</p>
         ) : (
           <ul className="history-list">
-            {todaysMeals.map((meal) => (
+            {meals.map((meal) => (
               <li key={meal.id}>
-                <div>
-                  <strong>{meal.title}</strong>
-                  <p>
-                    {formatTime(meal.eatenAt)} · {meal.items.map((item) => `${item.grams} g`).join(' · ')}
-                  </p>
-                </div>
-                <div className="meal-side">
-                  <strong>{meal.items.reduce((sum, item) => sum + item.kcal, 0)}</strong>
-                  <button className="text-btn" onClick={() => deleteMeal(meal.id)}>
+                <details className="meal-log">
+                  <summary>
+                    <strong>{meal.title}</strong>
+                    <p>{formatTime(meal.eatenAt)} · {mealTotals(meal.items).kcal} kcal</p>
+                  </summary>
+                  {meal.items.map((item) => <div className="meal-item" key={item.id}>
+                    <strong>{item.name}</strong>
+                    <p>{methodLabel[item.method]} · {item.grams} g
+                      {item.gramsLow !== item.gramsHigh && ` (${item.gramsLow}–${item.gramsHigh} g)`}
+                      {item.volumeCm3 != null && ` · ${item.volumeCm3} cm³`}</p>
+                    <p>{item.kcal} kcal · {item.protein} g protein · {item.carb} g carbs · {item.fat} g fat</p>
+                  </div>)}
+                  <button className="text-btn" onClick={() => {
+                    if (window.confirm('Delete this meal and its portions?')) deleteMeal(meal.id)
+                  }}>
                     Delete
                   </button>
-                </div>
+                </details>
               </li>
             ))}
           </ul>
@@ -127,13 +151,16 @@ export function Fuel() {
           <span>{healthAccessLabel()}</span>
         </div>
         <p className="muted">
-          On iPhone, open Health, tap your picture, then Export All Health Data. Save the zip, then import it here. Body weight from Health is what workout XP uses. Steps and workouts stay on this screen. Workout XP still comes from the sets you log, because Health does not include reps and load.
+          {liveHealth ? 'Read your latest weight, today’s steps and active energy, and up to five workouts. Climb only reads what you share.' :
+            'In Health, tap your picture, choose Export All Health Data and import the ZIP here.'}
+          {' '}Choose Use for XP to apply your weight. Steps and workouts stay separate from logged sets.
         </p>
         <div className="chip-row">
           <label className="btn ghost file-btn">
             {busy ? 'Reading…' : 'Import Health export'}
             <input
               type="file"
+              disabled={busy}
               accept=".zip,.xml,application/zip,application/x-zip-compressed,text/xml,application/xml,application/octet-stream"
               onChange={(event) => {
                 const file = event.target.files?.[0]
@@ -142,8 +169,8 @@ export function Fuel() {
               }}
             />
           </label>
-          {nativeBridge()?.readHealth && (
-            <button className="btn ghost" onClick={() => void readLiveHealth()}>
+          {liveHealth && (
+            <button className="btn ghost" disabled={busy} onClick={() => void readLiveHealth()}>
               Read Apple Health
             </button>
           )}
@@ -151,7 +178,7 @@ export function Fuel() {
         {healthError && <p className="warn">{healthError}</p>}
         {health && (
           <div className="health-summary">
-            <p className="muted">Imported {formatDay(health.importedAt)} · {health.recordCount} records</p>
+            <p className="muted">{health.source === 'native' ? 'Read' : 'Imported'} {formatDay(health.importedAt)} · {health.recordCount} records</p>
             {health.latestWeight && (
               <div className="health-weight">
                 <div>
@@ -166,7 +193,7 @@ export function Fuel() {
             )}
             {latestDay && (
               <p>
-                {latestDay.day}: {Math.round(latestDay.steps).toLocaleString('en-US')} steps · {Math.round(latestDay.activeKcal)} active kcal
+                {latestDay.day} · {latestDay.steps === null ? '—' : Math.round(latestDay.steps).toLocaleString('en-US')} steps · {latestDay.activeKcal === null ? '—' : Math.round(latestDay.activeKcal)} active kcal
               </p>
             )}
             {health.workouts.length > 0 && (
@@ -188,7 +215,8 @@ export function Fuel() {
         )}
       </section>
 
-      {scannerOpen && <Scanner onClose={() => setScannerOpen(false)} />}
     </div>
+    {scannerOpen && <Scanner onClose={() => setScannerOpen(false)} />}
+    </>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FuelIcon, HomeIcon, SeasonIcon, StatsIcon, TrainIcon } from './components/Icons'
 import { Fuel } from './screens/Fuel'
+import { Body } from './screens/Body'
 import { Home } from './screens/Home'
 import { Onboarding } from './screens/Onboarding'
 import { Result } from './screens/Result'
@@ -8,9 +9,10 @@ import { Season } from './screens/Season'
 import { ProfileSheet, XpSheet } from './screens/Sheets'
 import { Stats } from './screens/Stats'
 import { Train } from './screens/Train'
-import { GameProvider, useGame } from './state/GameContext'
+import { useGame } from './state/GameContext'
+import { GameProvider } from './state/GameProvider'
 
-type Tab = 'home' | 'train' | 'fuel' | 'stats' | 'season'
+type Tab = 'home' | 'train' | 'fuel' | 'stats' | 'season' | 'body'
 
 function Shell() {
   const { state, lastResult, clearResult, startSession, discardSession, finishSession, liveXp } = useGame()
@@ -41,11 +43,13 @@ function Shell() {
             }}
             onOpenXp={() => setXpOpen(true)}
             onOpenProfile={() => setProfileOpen(true)}
+            onOpenBody={() => setTab('body')}
           />
         )}
         {tab === 'train' && <Train />}
         {tab === 'fuel' && <Fuel />}
-        {tab === 'stats' && <Stats />}
+        {tab === 'stats' && <Stats onOpenBody={() => setTab('body')} />}
+        {tab === 'body' && <Body onBack={() => setTab('stats')} />}
         {tab === 'season' && <Season />}
 
         {tab === 'train' && state.activeSession && (
@@ -79,7 +83,7 @@ function Shell() {
             <FuelIcon />
             Fuel
           </button>
-          <button className={tab === 'stats' ? 'on' : ''} onClick={() => setTab('stats')}>
+          <button className={tab === 'stats' || tab === 'body' ? 'on' : ''} onClick={() => setTab('stats')}>
             <StatsIcon />
             Stats
           </button>

@@ -1,0 +1,189 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		CA1B00000000000000000100 /* AppDelegate.swift */ = {isa = PBXBuildFile; fileRef = CA1B00000000000000000200 /* AppDelegate.swift */; };
+		CA1B00000000000000000101 /* CameraViewController.swift */ = {isa = PBXBuildFile; fileRef = CA1B00000000000000000201 /* CameraViewController.swift */; };
+		CA1B00000000000000000102 /* DepthCapture.swift */ = {isa = PBXBuildFile; fileRef = CA1B00000000000000000202 /* DepthCapture.swift */; };
+		CA1B00000000000000000103 /* DepthGrid.swift */ = {isa = PBXBuildFile; fileRef = CA1B00000000000000000203 /* DepthGrid.swift */; };
+		CA1B00000000000000000104 /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = CA1B00000000000000000204 /* Assets.xcassets */; };
+		CA1B00000000000000000105 /* Web */ = {isa = PBXBuildFile; fileRef = CA1B00000000000000000205 /* Web */; };
+		CA1B00000000000000000106 /* HealthReader.swift */ = {isa = PBXBuildFile; fileRef = CA1B00000000000000000208 /* HealthReader.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		CA1B00000000000000000200 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		CA1B00000000000000000201 /* CameraViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraViewController.swift; sourceTree = "<group>"; };
+		CA1B00000000000000000202 /* DepthCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthCapture.swift; sourceTree = "<group>"; };
+		CA1B00000000000000000203 /* DepthGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthGrid.swift; sourceTree = "<group>"; };
+		CA1B00000000000000000204 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		CA1B00000000000000000205 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = "<group>"; };
+		CA1B00000000000000000206 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CA1B00000000000000000207 /* Climb.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Climb.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CA1B00000000000000000208 /* HealthReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthReader.swift; sourceTree = "<group>"; };
+		CA1B00000000000000000209 /* Health.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Health.xcconfig; sourceTree = "<group>"; };
+		CA1B00000000000000000210 /* Climb.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Climb.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		CA1B00000000000000000300 = {isa = PBXGroup; children = (CA1B00000000000000000301 /* Climb */, CA1B00000000000000000302 /* Products */,); sourceTree = "<group>"; };
+		CA1B00000000000000000301 /* Climb */ = {
+			isa = PBXGroup;
+			children = (
+				CA1B00000000000000000200 /* AppDelegate.swift */,
+				CA1B00000000000000000201 /* CameraViewController.swift */,
+				CA1B00000000000000000202 /* DepthCapture.swift */,
+				CA1B00000000000000000203 /* DepthGrid.swift */,
+				CA1B00000000000000000208 /* HealthReader.swift */,
+				CA1B00000000000000000209 /* Health.xcconfig */,
+				CA1B00000000000000000210 /* Climb.entitlements */,
+				CA1B00000000000000000204 /* Assets.xcassets */,
+				CA1B00000000000000000205 /* Web */,
+				CA1B00000000000000000206 /* Info.plist */,
+			);
+			path = Climb;
+			sourceTree = "<group>";
+		};
+		CA1B00000000000000000302 /* Products */ = {isa = PBXGroup; children = (CA1B00000000000000000207 /* Climb.app */,); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CA1B00000000000000000400 /* Climb */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CA1B00000000000000000701;
+			buildPhases = (CA1B00000000000000000501, CA1B00000000000000000502, CA1B00000000000000000503,);
+			buildRules = ();
+			dependencies = ();
+			name = Climb;
+			productName = Climb;
+			productReference = CA1B00000000000000000207 /* Climb.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CA1B00000000000000000401 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600;};
+			buildConfigurationList = CA1B00000000000000000700;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base,);
+			mainGroup = CA1B00000000000000000300;
+			productRefGroup = CA1B00000000000000000302;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (CA1B00000000000000000400 /* Climb */,);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CA1B00000000000000000501 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA1B00000000000000000100 /* AppDelegate.swift */,
+				CA1B00000000000000000101 /* CameraViewController.swift */,
+				CA1B00000000000000000102 /* DepthCapture.swift */,
+				CA1B00000000000000000103 /* DepthGrid.swift */,
+				CA1B00000000000000000106 /* HealthReader.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CA1B00000000000000000502 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CA1B00000000000000000503 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (CA1B00000000000000000104 /* Assets.xcassets */, CA1B00000000000000000105 /* Web */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		CA1B00000000000000000600 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		CA1B00000000000000000601 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		CA1B00000000000000000602 /* Debug */ = {isa = XCBuildConfiguration; baseConfigurationReference = CA1B00000000000000000209 /* Health.xcconfig */; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Climb/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.climb.personal;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		CA1B00000000000000000603 /* Release */ = {isa = XCBuildConfiguration; baseConfigurationReference = CA1B00000000000000000209 /* Health.xcconfig */; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Climb/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.climb.personal;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CA1B00000000000000000700 = {isa = XCConfigurationList; buildConfigurations = (CA1B00000000000000000600, CA1B00000000000000000601,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		CA1B00000000000000000701 = {isa = XCConfigurationList; buildConfigurations = (CA1B00000000000000000602, CA1B00000000000000000603,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = CA1B00000000000000000401 /* Project object */;
+}

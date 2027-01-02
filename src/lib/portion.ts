@@ -61,6 +61,7 @@ export function plateAreaCm2(diameterCm: number): number {
 }
 
 export function densityFor(food: Food, form: FoodForm): { density: number; spread: number } | null {
+  if ((form === 'liquid') !== (food.defaultForm === 'liquid')) return null
   if (form === 'pile') {
     const density = pileDensity(food)
     if (!density) return null
@@ -79,7 +80,10 @@ function round1(value: number): number {
   return Math.round(value * 10) / 10
 }
 
-function nutrition(food: Food, grams: number, gramsLow: number, gramsHigh: number, extras: Omit<PortionEstimate, 'grams' | 'gramsLow' | 'gramsHigh' | 'kcal' | 'kcalLow' | 'kcalHigh' | 'protein' | 'carb' | 'fat'>): PortionEstimate {
+function nutrition(food: Food, grams: number, gramsLow: number, gramsHigh: number, extras: Omit<PortionEstimate, 'grams' | 'gramsLow' | 'gramsHigh' | 'kcal' | 'kcalLow' | 'kcalHigh' | 'protein' | 'carb' | 'fat'>): PortionEstimate | { error: string } {
+  if (!Number.isFinite(grams) || round1(grams) <= 0 || grams > 100_000) {
+    return { error: 'Check the portion size. Enter a weight between 0.1 g and 100 kg.' }
+  }
   const scale = grams / 100
   return {
     grams: round1(grams),
@@ -107,7 +111,7 @@ export function estimatePortion(request: PortionRequest): PortionEstimate | { er
   if (method === 'scale') {
     const grams = request.grams ?? 0
     if (!(grams > 0)) return { error: 'Enter the scale weight in grams.' }
-    notes.unshift('Scale weight is the measurement. The photo is only a label.')
+    notes.unshift('Using the weight you entered.')
     return nutrition(food, grams, grams, grams, {
       volumeCm3: null,
       density: null,
@@ -158,10 +162,10 @@ export function estimatePortion(request: PortionRequest): PortionEstimate | { er
     const area = request.areaCm2 ?? 0
     const height = request.heightCm ?? 0
     const shape = request.shape ?? 'flat'
-    if (!(request.plateDiameterCm && request.plateDiameterCm > 0)) {
+    if (!(request.plateDiameterCm && Number.isFinite(request.plateDiameterCm) && request.plateDiameterCm > 0)) {
       return { error: 'Measure the plate or bowl diameter. A photo has no size until something known is measured.' }
     }
-    if (!(area > 0) || !(height > 0)) return { error: 'Need the food area from the top view and the height from the side view.' }
+    if (!(area > 0) || !(height > 0)) return { error: 'Enter a plate share or food area, then the peak height. You can also mark both photos.' }
     const plateArea = plateAreaCm2(request.plateDiameterCm)
     if (area > plateArea * 1.15) return { error: 'That food area is larger than the plate. Check the outline and the diameter.' }
     volume = volumeFromSideView(area, height, shape, request.heightIsPeak ?? true)
@@ -170,7 +174,7 @@ export function estimatePortion(request: PortionRequest): PortionEstimate | { er
   } else if (method === 'depth') {
     if (!(volume > 0)) return { error: 'The depth capture did not produce a food volume.' }
     volumeSpread = 0.1
-    notes.unshift('Depth measures height at each point, so the volume does not use a shape guess.')
+    notes.unshift('Estimated from the marked surface and food density. Check with a scale when possible.')
   }
 
   if (!(volume > 0)) return { error: 'Volume is missing.' }
